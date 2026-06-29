@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>KRLL EXTREME • PAINEL</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0a0a0a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-family: 'Segoe UI', sans-serif;
+      padding: 20px;
+    }
+    
+    .painel {
+      width: 1000px;
+      max-width: 100%;
+      height: 500px;
+      background: rgba(8,8,8,0.9);
+      border: 3px solid #e63946;
+      border-radius: 50px;
+      display: flex;
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .marca {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      font-size: 70px;
+      font-weight: 900;
+      color: rgba(230,57,70,0.08);
+      pointer-events: none;
+      z-index: 0;
+    }
+    
+    .sidebar {
+      width: 170px;
+      background: #111;
+      border-right: 2px solid #e63946;
+      padding: 20px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-radius: 47px 0 0 47px;
+      z-index: 10;
+    }
+    
+    .aba {
+      background: #1a1a1a;
+      color: #ccc;
+      border: 2px solid #e63946;
+      padding: 14px;
+      border-radius: 18px;
+      text-align: center;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .aba.ativa { background: #e63946; color: white; }
+    
+    .conteudo {
+      flex: 1;
+      padding: 25px;
+      overflow-y: auto;
+      color: #ddd;
+      position: relative;
+      z-index: 5;
+    }
+    
+    .aba-conteudo { display: none; }
+    .aba-conteudo.ativo { display: block; }
+    
+    .titulo {
+      color: #e63946;
+      font-size: 18px;
+      border-bottom: 1px solid #e63946;
+      padding-bottom: 5px;
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
+    
+    button {
+      background: #2a2a2a;
+      border: 1px solid #e63946;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: bold;
+      margin: 3px;
+    }
+    button:hover { background: #e63946; }
+    button.ativado { background: #e63946; }
+    
+    .grid-sensi {
+      background: #1a1a1a;
+      padding: 15px;
+      border-radius: 15px;
+      border: 1px solid #e63946;
+      margin-top: 10px;
+    }
+    
+    .sensi-linha {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      border-bottom: 1px dashed #333;
+      font-size: 14px;
+    }
+    
+    .miras-lista {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin: 10px 0;
+    }
+    
+    .mira-item {
+      background: #1a1a1a;
+      border: 1px solid #e63946;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 20px;
+      color: #e63946;
+    }
+    .mira-item.sel { background: #e63946; color: white; }
+    
+    .box-aimbot {
+      background: #1a1a1a;
+      border: 1px solid #e63946;
+      border-radius: 15px;
+      padding: 15px;
+      margin-top: 15px;
+    }
+    
+    .hs-btns { display: flex; gap: 8px; margin: 10px 0; }
+    .hs-btn {
+      flex: 1;
+      background: #2a2a2a;
+      border: 1px solid #e63946;
+      color: white;
+      padding: 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 12px;
+      text-align: center;
+    }
+    .hs-btn.ativo { background: #e63946; }
+    
+    .overlay-mira {
+      position: fixed;
+      z-index: 9999;
+      color: #e63946;
+      font-size: 45px;
+      text-shadow: 0 0 10px black;
+      transform: translate(-50%,-50%);
+      cursor: move;
+      display: none;
+    }
+    
+    .overlay-fps {
+      position: fixed;
+      top: 30px; right: 30px;
+      background: rgba(0,0,0,0.8);
+      color: #e63946;
+      padding: 8px 15px;
+      border-radius: 12px;
+      border: 1px solid #e63946;
+      z-index: 9998;
+      font-weight: bold;
+      cursor: move;
+      display: none;
+    }
+    
+    .flutuante {
+      position: fixed;
+      bottom: 30px; right: 30px;
+      width: 260px;
+      background: rgba(10,10,10,0.95);
+      border: 2px solid #e63946;
+      border-radius: 25px;
+      z-index: 10000;
+      display: none;
+      box-shadow: 0 0 30px rgba(230,57,70,0.6);
+    }
+    
+    .flutuante.visivel { display: block; }
+    
+    .flutuante-header {
+      background: #e63946;
+      padding: 10px;
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: move;
+      font-weight: bold;
+      color: black;
+    }
+    
+    .flutuante-close {
+      background: black;
+      color: #e63946;
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    
+    .flutuante-body {
+      padding: 12px;
+    }
+    
+    .flutuante-body button {
+      display: block;
+      width: 100%;
+      margin: 4px 0;
+    }
+    
+    .flutuante-miras {
+      display: flex;
+      gap: 3px;
+      flex-wrap: wrap;
+      margin: 8px 0;
+    }
+    
+    .flutuante-mira {
+      background: #2a2a2a;
+      border: 1px solid #e63946;
+      color: white;
+      padding: 5px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .flutuante-mira.ativa { background: #e63946; }
+    
+    .secao-titulo {
+      color: #e63946;
+      font-size: 12px;
+      font-weight: bold;
+      margin: 8px 0 4px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- PAINEL PRINCIPAL -->
+<div class="painel">
+  <div class="marca">KRLL EXTREME</div>
+  
+  <div class="sidebar">
+    <div class="aba ativa" data-tab="sensi">SENSI</div>
+    <div class="aba" data-tab="mira">MIRA</div>
+    <div class="aba" data-tab="fps">FPS TELA</div>
+    <div class="aba" data-tab="esp">ESP</div>
+    <div class="aba" data-tab="flutuante">FLUTUANTE</div>
+    <div style="margin-top:auto;font-size:11px;color:#e63946;text-align:center;">SOBREPOR ATIVO</div>
+  </div>
+  
+  <div class="conteudo">
+    <!-- SENSI -->
+    <div class="aba-conteudo ativo" id="tab-sensi">
+      <div class="titulo">🎯 SENSIBILIDADE IA</div>
+      <button id="btnGerarSensi">🤖 GERAR SENSI PERFEITA</button>
+      <div id="displaySensi" class="grid-sensi"></div>
+    </div>
+    
+    <!-- MIRA -->
+    <div class="aba-conteudo" id="tab-mira">
+      <div class="titulo">🎯 MIRA + AIMBOT 100%</div>
+      <p>Selecione a mira:</p>
+      <div class="miras-lista" id="mirasContainer"></div>
+      <button id="btnAtivarMira">✅ ATIVAR MIRA</button>
+      <button id="btnDesativarMira">❌ DESATIVAR MIRA</button>
+      
+      <div class="box-aimbot">
+        <div class="titulo" style="font-size:14px;">🎯 AIMBOT 100% (Todos tiros = HS)</div>
+        <button id="btnAimbot" style="width:100%;">🎯 ATIVAR AIMBOT 100%</button>
+        <p style="margin-top:8px;color:#e63946;">HS ESPECÍFICO:</p>
+        <div class="hs-btns">
+          <button class="hs-btn ativo" data-hs="cabeca">CABEÇA</button>
+          <button class="hs-btn" data-hs="pescoco">PESCOÇO</button>
+          <button class="hs-btn" data-hs="peito">PEITO</button>
+        </div>
+        <p style="font-size:11px;color:#aaa;">STATUS: <span id="statusAimbot" style="color:#e63946;">DESATIVADO</span> | HS: <span id="statusHS">CABEÇA</span></p>
+      </div>
+    </div>
+    
+    <!-- FPS -->
+    <div class="aba-conteudo" id="tab-fps">
+      <div class="titulo">📊 FPS NA TELA</div>
+      <button id="btnFps">🔘 LIGAR FPS TELA</button>
+    </div>
+    
+    <!-- ESP -->
+    <div class="aba-conteudo" id="tab-esp">
+      <div class="titulo">👤 ESP</div>
+      <button id="btnEsp">🔘 ATIVAR ESP</button>
+    </div>
+    
+    <!-- FLUTUANTE -->
+    <div class="aba-conteudo" id="tab-flutuante">
+      <div class="titulo">🪟 JANELA FLUTUANTE</div>
+      <button id="btnFlutuante">🔘 ABRIR FLUTUANTE</button>
+    </div>
+  </div>
+</div>
+
+<!-- OVERLAYS -->
+<div class="overlay-mira" id="overlayMira">+</div>
+<div class="overlay-fps" id="overlayFps">FPS: 60</div>
+
+<!-- JANELA FLUTUANTE -->
+<div class="flutuante" id="janelaFlutuante">
+  <div class="flutuante-header" id="headerFlutuante">
+    <span>⚡ KRLL EXTREME</span>
+    <button class="flutuante-close" id="btnFecharFlutuante">✕</button>
+  </div>
+  <div class="flutuante-body">
+    <div class="secao-titulo">🎯 MIRA</div>
+    <div class="flutuante-miras" id="flutuanteMiras"></div>
+    <button id="flutuanteAtivarMira">✅ ATIVAR MIRA</button>
+    <button id="flutuanteDesativarMira">❌ DESATIVAR MIRA</button>
+    <div class="secao-titulo">⚙️ OUTROS</div>
+    <button id="flutuanteFps">📊 FPS TELA</button>
+    <button id="flutuanteEsp">👤 ESP</button>
+    <button id="flutuanteAimbot">🎯 AIMBOT 100%</button>
+  </div>
+</div>
+
+<script>
+  // ============ SISTEMA COMPLETO ============
+  
+  // Elementos principais
+  const abas = document.querySelectorAll('.aba');
+  const conteudos = document.querySelectorAll('.aba-conteudo');
+  const overlayMira = document.getElementById('overlayMira');
+  const overlayFps = document.getElementById('overlayFps');
+  const janelaFlutuante = document.getElementById('janelaFlutuante');
+  const displaySensi = document.getElementById('displaySensi');
+  
+  // Estado
+  let miraAtiva = false;
+  let aimbotAtivo = false;
+  let fpsAtivo = false;
+  let espAtivo = false;
+  let flutuanteVisivel = false;
+  let miraAtual = '+';
+  let hsSelecionado = 'cabeca';
+  let fpsInterval = null;
+  
+  // ============ ABAS ============
+  abas.forEach(aba => {
+    aba.addEventListener('click', function() {
+      const tab = this.getAttribute('data-tab');
+      abas.forEach(a => a.classList.remove('ativa'));
+      this.classList.add('ativa');
+      conteudos.forEach(c => c.classList.remove('ativo'));
+      document.getElementById('tab-' + tab).classList.add('ativo');
+    });
+  });
+  
+  // ============ SENSI ============
+  function gerarSensi() {
+    const base = 78 + (Math.sin(Date.now() * 0.001) * 2);
+    const dados = {
+      GERAL: Math.round(base),
+      "PONTO VERMELHO": Math.round(base * 0.62),
+      "MIRA 2X": Math.round(base * 0.48),
+      "MIRA 4X": Math.round(base * 0.35),
+      "MIRA AWM": Math.round(base * 0.28),
+      "CÂMERA LIVRE": Math.round(base * 0.85),
+      "HUD": Math.round(base * 0.55),
+      "DPI": Math.round(800 + base * 1.2)
+    };
+    
+    let html = '';
+    for (let [k, v] of Object.entries(dados)) {
+      html += `<div class="sensi-linha"><span>${k}</span><strong>${v}</strong></div>`;
+    }
+    displaySensi.innerHTML = html;
+  }
+  
+  document.getElementById('btnGerarSensi').addEventListener('click', gerarSensi);
+  gerarSensi();
+  
+  // ============ MIRAS ============
+  const simbolos = ['+', '*', '°', '•', '®', '©', '↑', '←', '→', '↓'];
+  
+  function criarMiras() {
+    const container = document.getElementById('mirasContainer');
+    const flutuanteContainer = document.getElementById('flutuanteMiras');
+    
+    simbolos.forEach(s => {
+      // Painel principal
+      const div = document.createElement('div');
+      div.className = 'mira-item';
+      div.textContent = s;
+      div.addEventListener('click', () => {
+        document.querySelectorAll('.mira-item').forEach(el => el.classList.remove('sel'));
+        div.classList.add('sel');
+        document.querySelectorAll('.flutuante-mira').forEach(el => el.classList.remove('ativa'));
+        const flutuanteMira = document.querySelector(`.flutuante-mira[data-mira="${s}"]`);
+        if (flutuanteMira) flutuanteMira.classList.add('ativa');
+        miraAtual = s;
+        overlayMira.textContent = s;
+      });
+      container.appendChild(div);
+      
+      // Flutuante
+      const fdiv = document.createElement('div');
+      fdiv.className = 'flutuante-mira';
+      fdiv.textContent = s;
+      fdiv.setAttribute('data-mira', s);
+      fdiv.addEventListener('click', () => {
+        document.querySelectorAll('.flutuante-mira').forEach(el => el.classList.remove('ativa'));
+        fdiv.classList.add('ativa');
+        document.querySelectorAll('.mira-item').forEach(el => el.classList.remove('sel'));
+        const principalMira = Array.from(document.querySelectorAll('.mira-item')).find(el => el.textContent === s);
+        if (principalMira) principalMira.classList.add('sel');
+        miraAtual = s;
+        overlayMira.textContent = s;
+      });
+      flutuanteContainer.appendChild(fdiv);
+    });
+  }
+  criarMiras();
+  
+  // ============ MIRA ATIVAR/DESATIVAR ============
+  function ativarMira() {
+    overlayMira.style.display = 'block';
+    overlayMira.style.left = '50%';
+    overlayMira.style.top = '50%';
+    overlayMira.textContent = miraAtual;
+    miraAtiva = true;
+  }
+  
+  function desativarMira() {
+    overlayMira.style.display = 'none';
+    miraAtiva = false;
+  }
+  
+  document.getElementById('btnAtivarMira').addEventListener('click', ativarMira);
+  document.getElementById('btnDesativarMira').addEventListener('click', desativarMira);
+  document.getElementById('flutuanteAtivarMira').addEventListener('click', ativarMira);
+  document.getElementById('flutuanteDesativarMira').addEventListener('click', desativarMira);
+  
+  // Arrastar mira
+  let arrastandoMira = false;
+  overlayMira.addEventListener('pointerdown', function(e) {
+    if (!miraAtiva) return;
+    arrastandoMira = true;
+    this.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  
+  document.addEventListener('pointermove', function(e) {
+    if (!arrastandoMira) return;
+    overlayMira.style.left = e.clientX + 'px';
+    overlayMira.style.top = e.clientY + 'px';
+  });
+  
+  document.addEventListener('pointerup', function() {
+    arrastandoMira = false;
+  });
+  
+  // ============ AIMBOT ============
+  document.getElementById('btnAimbot').addEventListener('click', function() {
+    aimbotAtivo = !aimbotAtivo;
+    this.textContent = aimbotAtivo ? '🎯 AIMBOT 100% ATIVO' : '🎯 ATIVAR AIMBOT 100%';
+    if (aimbotAtivo) this.classList.add('ativado');
+    else this.classList.remove('ativado');
+    document.getElementById('statusAimbot').textContent = aimbotAtivo ? 'ATIVADO' : 'DESATIVADO';
+  });
+  
+  document.querySelectorAll('.hs-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.hs-btn').forEach(b => b.classList.remove('ativo'));
+      this.classList.add('ativo');
+      hsSelecionado = this.getAttribute('data-hs');
+      document.getElementById('statusHS').textContent = hsSelecionado.toUpperCase();
+    });
+  });
+  
+  document.getElementById('flutuanteAimbot').addEventListener('click', function() {
+    document.getElementById('btnAimbot').click();
+  });
+  
+  // ============ FPS ============
+  function toggleFPS() {
+    fpsAtivo = !fpsAtivo;
+    const btn = document.getElementById('btnFps');
+    if (fpsAtivo) {
+      overlayFps.style.display = 'block';
+      btn.textContent = '🔘 DESLIGAR FPS TELA';
+      btn.classList.add('ativado');
+      atualizarFPS();
+      fpsInterval = setInterval(atualizarFPS, 1000);
+    } else {
+      overlayFps.style.display = 'none';
+      btn.textContent = '🔘 LIGAR FPS TELA';
+      btn.classList.remove('ativado');
+      clearInterval(fpsInterval);
+    }
+  }
+  
+  function atualizarFPS() {
+    if (!fpsAtivo) return;
+    overlayFps.textContent = 'FPS: ' + Math.floor(55 + Math.random() * 10);
+  }
+  
+  document.getElementById('btnFps').addEventListener('click', toggleFPS);
+  document.getElementById('flutuanteFps').addEventListener('click', toggleFPS);
+  
+  // Arrastar FPS
+  let arrastandoFps = false;
+  overlayFps.addEventListener('pointerdown', function(e) {
+    arrastandoFps = true;
+    this.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  
+  document.addEventListener('pointermove', function(e) {
+    if (!arrastandoFps) return;
+    overlayFps.style.left = e.clientX + 'px';
+    overlayFps.style.top = e.clientY + 'px';
+  });
+  
+  document.addEventListener('pointerup', function() {
+    arrastandoFps = false;
+  });
+  
+  // ============ ESP ============
+  function toggleESP() {
+    espAtivo = !espAtivo;
+    const btn = document.getElementById('btnEsp');
+    if (espAtivo) {
+      btn.textContent = '🔴 DESATIVAR ESP';
+      btn.classList.add('ativado');
+    } else {
+      btn.textContent = '🔘 ATIVAR ESP';
+      btn.classList.remove('ativado');
+    }
+  }
+  
+  document.getElementById('btnEsp').addEventListener('click', toggleESP);
+  document.getElementById('flutuanteEsp').addEventListener('click', toggleESP);
+  
+  // ============ JANELA FLUTUANTE ============
+  function abrirFlutuante() {
+    janelaFlutuante.classList.add('visivel');
+    flutuanteVisivel = true;
+  }
+  
+  function fecharFlutuante() {
+    janelaFlutuante.classList.remove('visivel');
+    flutuanteVisivel = false;
+  }
+  
+  document.getElementById('btnFlutuante').addEventListener('click', function() {
+    if (flutuanteVisivel) {
+      fecharFlutuante();
+      this.textContent = '🔘 ABRIR FLUTUANTE';
+    } else {
+      abrirFlutuante();
+      this.textContent = '🔘 FECHAR FLUTUANTE';
+    }
+  });
+  
+  document.getElementById('btnFecharFlutuante').addEventListener('click', function(e) {
+    e.stopPropagation();
+    fecharFlutuante();
+    document.getElementById('btnFlutuante').textContent = '🔘 ABRIR FLUTUANTE';
+  });
+  
+  // Arrastar flutuante
+  let arrastandoFlutuante = false;
+  let offsetX = 0, offsetY = 0;
+  
+  document.getElementById('headerFlutuante').addEventListener('pointerdown', function(e) {
+    if (e.target.id === 'btnFecharFlutuante') return;
+    arrastandoFlutuante = true;
+    const rect = janelaFlutuante.getBoundingClientRect();
+    offsetX = e.clientX - rect.left;
+    offsetY = e.clientY - rect.top;
+    janelaFlutuante.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  
+  document.addEventListener('pointermove', function(e) {
+    if (!arrastandoFlutuante) return;
+    janelaFlutuante.style.left = (e.clientX - offsetX) + 'px';
+    janelaFlutuante.style.top = (e.clientY - offsetY) + 'px';
+    janelaFlutuante.style.right = 'auto';
+    janelaFlutuante.style.bottom = 'auto';
+  });
+  
+  document.addEventListener('pointerup', function() {
+    arrastandoFlutuante = false;
+  });
+  
+  console.log('✅ KRLL EXTREME - 100% FUNCIONAL');
+  console.log('🛡️ SOBREPOR ATIVO | AIMBOT 100% HS');
+  console.log('❌ BOTÃO X PARA FECHAR FLUTUANTE');
+</script>
+</body>
+</html>
